@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقع RAS ABK - مشاركة الملفات والشات</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 15px;
+            border: 1px solid #475569;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 3px solid #60a5fa;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        header h1 i {
+            color: #fbbf24;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .user-status {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 20px;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .you-online .status-dot {
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .friend-online .status-dot {
+            background: #3b82f6;
+            box-shadow: 0 0 10px #3b82f6;
+        }
+
+        .friend-offline .status-dot {
+            background: #ef4444;
+            animation: none;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            padding: 25px;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #475569;
+            height: fit-content;
+        }
+
+        .section-title {
+            color: #60a5fa;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+        }
+
+        /* قسم الملفات */
+        #fileList {
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 5px;
+        }
+
+        .file-item {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .file-item:hover {
+            border-color: #60a5fa;
+            transform: translateX(-5px);
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .file-icon {
+            font-size: 1.8rem;
+            color: #60a5fa;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: bold;
+            color: #f1f5f9;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .file-meta {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transform: translateY(-2px);
+        }
+
+        /* قسم رفع الملفات */
+        .upload-area {
+            margin-top: 20px;
+            padding: 25px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 2px dashed #475569;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: #60a5fa;
+            background: rgba(30, 41, 59, 1);
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* قسم الشات */
+        #chatMessages {
+            height: 300px;
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #475569;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 12px;
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message-you {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-friend {
+            background: rgba(71, 85, 105, 0.7);
+            color: #f1f5f9;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-sender {
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            color: #cbd5e1;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-top: 8px;
+            text-align: left;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 12px 15px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 2px solid #475569;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        #messageInput:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
+        }
+
+        #sendMessage {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        #sendMessage:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+        }
+
+        /* الأنيميشن */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* التنبيهات */
+        #notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* الفوتر */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #94a3b8;
+            border-top: 1px solid #475569;
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        footer p {
+            margin: 5px 0;
+        }
+
+        /* سكرول بار */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #60a5fa;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> موقع RAS ABK</h1>
+            <p>مشاركة الملفات والدردشة المباشرة</p>
+            <div class="status-bar">
+                <div class="user-status you-online">
+                    <span class="status-dot"></span>
+                    <span>RAS (أنت)</span>
+                </div>
+                <div class="user-status friend-offline" id="friendStatus">
+                    <span class="status-dot"></span>
+                    <span>ABK (غير متصل)</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- قسم الملفات -->
+            <div class="section">
+                <div class="section-title">
+                    <i class="fas fa-folder-open"></i>
+                    <span>الملفات المشتركة</span>
+                </div>
+                
+                <div id="fileList">
+                    <!-- الملفات ستظهر هنا -->
+                </div>
+
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>انقر أو اسحب الملفات للرفع</p>
+                    <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 5px;">
+                        يمكنك رفع ملفات متعددة معاً
+                    </p>
+                    <input type="file" id="fileInput" multiple>
+                </div>
+            </div>
+
+            <!-- قسم الشات -->
+            <div class="section">
+                <div class="section-title">
+                    <i class="fas fa-comments"></i>
+                    <span>الدردشة المباشرة</span>
+                </div>
+                
+                <div id="chatMessages">
+                    <!-- الرسائل ستظهر هنا -->
+                </div>
+
+                <div class="chat-input-container">
+                    <input type="text" id="messageInput" placeholder="اكتب رسالتك هنا...">
+                    <button id="sendMessage">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>إرسال</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p> RAS - ABK  </p>
+            <p>الملفات تخزن في متصفحك فقط | يتم تحديث الصفحة يدوياً</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">
+                <i class="fas fa-info-circle"></i> انقر F5 لتحديث الصفحة ورؤية التحديثات الجديدة
+            </p>
+        </footer>
+    </div>
+
+    <div id="notification"></div>
+
+    <script>
+        // بيانات التطبيق - تخزن في localStorage
+        let sharedFiles = JSON.parse(localStorage.getItem('ras_abk_files')) || [];
+        let chatMessages = JSON.parse(localStorage.getItem('ras_abk_chat')) || [];
+        let currentUser = 'RAS'; // أنت دائمًا RAS
+        let friendUser = 'ABK'; // صديقك دائمًا ABK
+        
+        // تهيئة التطبيق عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // تحديث عرض الملفات
+            updateFileList();
+            
+            // تحديث عرض الشات
+            updateChat();
+            
+            // إضافة بعض الرسائل الترحيبية إذا كانت الشات فارغة
+            if (chatMessages.length === 0) {
+                const welcomeMessages = [
+                    {
+                        text: "مرحباً! هذا موقعنا لمشاركة الملفات والدردشة",
+                        sender: "RAS",
+                        time: getCurrentTime(),
+                        type: "system"
+                    },
+                    {
+                        text: "يمكننا رفع الملفات هنا والتحدث مع بعض",
+                        sender: "RAS",
+                        time: getCurrentTime(),
+                        type: "system"
+                    }
+                ];
+                
+                chatMessages.push(...welcomeMessages);
+                saveChatData();
+                updateChat();
+            }
+            
+            // إعداد أحداث الأزرار والمكونات
+            setupEventListeners();
+        });
+        
+        // تحديث قائمة الملفات
+        function updateFileList() {
+            const fileList = document.getElementById('fileList');
+            
+            if (sharedFiles.length === 0) {
+                fileList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                        <i class="fas fa-folder-open" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                        <p>لا توجد ملفات بعد</p>
+                        <p style="font-size: 0.9rem;">ابدأ برفع أول ملف باستخدام منطقة الرفع بالأعلى</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            fileList.innerHTML = '';
+            
+            sharedFiles.forEach((file, index) => {
+                const fileElement = document.createElement('div');
+                fileElement.className = 'file-item';
+                fileElement.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-icon">
+                            ${getFileIcon(file.type)}
+                        </div>
+                        <div class="file-details">
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-meta">
+                                <span>${formatFileSize(file.size)}</span>
+                                <span>رفع: ${file.uploader}</span>
+                                <span>${formatDate(file.date)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="btn btn-primary" onclick="downloadFile(${index})">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteFile(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                fileList.appendChild(fileElement);
+            });
+        }
+        
+        // تحديث عرض الشات
+        function updateChat() {
+            const chatMessagesContainer = document.getElementById('chatMessages');
+            chatMessagesContainer.innerHTML = '';
+            
+            chatMessages.forEach(msg => {
+                const messageElement = document.createElement('div');
+                
+                if (msg.type === 'system') {
+                    messageElement.className = 'message';
+                    messageElement.style.cssText = `
+                        background: rgba(245, 158, 11, 0.2);
+                        border: 1px solid rgba(245, 158, 11, 0.3);
+                        color: #fbbf24;
+                        max-width: 95%;
+                        margin: 10px auto;
+                        text-align: center;
+                        font-style: italic;
+                    `;
+                    messageElement.innerHTML = `
+                        <div>${msg.text}</div>
+                        <div class="message-time">${msg.time}</div>
+                    `;
+                } else {
+                    const isYou = msg.sender === currentUser;
+                    messageElement.className = `message ${isYou ? 'message-you' : 'message-friend'}`;
+                    messageElement.innerHTML = `
+                        <div class="message-sender">${msg.sender}</div>
+                        <div>${msg.text}</div>
+                        <div class="message-time">${msg.time}</div>
+                    `;
+                }
+                
+                chatMessagesContainer.appendChild(messageElement);
+            });
+            
+            // التمرير للأسفل لرؤية أحدث الرسائل
+            chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+        }
+        
+        // إعداد أحداث الأزرار
+        function setupEventListeners() {
+            // زر إرسال الرسالة
+            document.getElementById('sendMessage').addEventListener('click', sendMessage);
+            
+            // إرسال الرسالة عند الضغط على Enter
+            document.getElementById('messageInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // رفع الملفات عند النقر
+            document.getElementById('uploadArea').addEventListener('click', function() {
+                document.getElementById('fileInput').click();
+            });
+            
+            // رفع الملفات عند السحب والإفلات
+            document.getElementById('uploadArea').addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#60a5fa';
+                this.style.background = 'rgba(30, 41, 59, 1)';
+            });
+            
+            document.getElementById('uploadArea').addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#475569';
+                this.style.background = 'rgba(30, 41, 59, 0.9)';
+            });
+            
+            document.getElementById('uploadArea').addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#475569';
+                this.style.background = 'rgba(30, 41, 59, 0.9)';
+                
+                if (e.dataTransfer.files.length) {
+                    handleFileUpload(e.dataTransfer.files);
+                }
+            });
+            
+            // تغيير الملفات
+            document.getElementById('fileInput').addEventListener('change', function(e) {
+                if (this.files.length) {
+                    handleFileUpload(this.files);
+                }
+            });
+        }
+        
+        // معالجة رفع الملفات
+        function handleFileUpload(files) {
+            if (files.length === 0) return;
+            
+            Array.from(files).forEach(file => {
+                // التحقق من حجم الملف (50MB كحد أقصى)
+                if (file.size > 50 * 1024 * 1024) {
+                    showNotification('الملف أكبر من 50MB', 'error');
+                    return;
+                }
+                
+                const fileData = {
+                    name: file.name,
+                    size: file.size,
+                    type: file.type,
+                    uploader: currentUser,
+                    date: new Date().toISOString(),
+                    data: URL.createObjectURL(file)
+                };
+                
+                sharedFiles.push(fileData);
+                
+                // إضافة رسالة في الشات عن رفع الملف
+                const uploadMessage = {
+                    text: `رفعت ملف: ${file.name}`,
+                    sender: currentUser,
+                    time: getCurrentTime(),
+                    type: 'file_upload'
+                };
+                
+                chatMessages.push(uploadMessage);
+            });
+            
+            // حفظ البيانات
+            saveFileData();
+            saveChatData();
+            
+            // تحديث العرض
+            updateFileList();
+            updateChat();
+            
+            // إظهار تنبيه
+            showNotification(`تم رفع ${files.length} ملف(ات) بنجاح`, 'success');
+            
+            // إعادة تعيين حقل الرفع
+            document.getElementById('fileInput').value = '';
+        }
+        
+        // تحميل ملف
+        function downloadFile(index) {
+            const file = sharedFiles[index];
+            
+            try {
+                const link = document.createElement('a');
+                link.href = file.data;
+                link.download = file.name;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // إضافة رسالة في الشات عن التحميل
+                const downloadMessage = {
+                    text: `حمّلت ملف: ${file.name}`,
+                    sender: currentUser,
+                    time: getCurrentTime(),
+                    type: 'file_download'
+                };
+                
+                chatMessages.push(downloadMessage);
+                saveChatData();
+                updateChat();
+                
+                showNotification(`جاري تحميل ${file.name}`, 'info');
+            } catch (error) {
+                showNotification('حدث خطأ في التحميل', 'error');
+            }
+        }
+        
+        // حذف ملف
+        function deleteFile(index) {
+            if (!confirm(`هل تريد حذف الملف "${sharedFiles[index].name}"؟`)) {
+                return;
+            }
+            
+            const deletedFile = sharedFiles[index];
+            sharedFiles.splice(index, 1);
+            
+            // إضافة رسالة في الشات عن الحذف
+            const deleteMessage = {
+                text: `حذفت ملف: ${deletedFile.name}`,
+                sender: currentUser,
+                time: getCurrentTime(),
+                type: 'file_delete'
+            };
+            
+            chatMessages.push(deleteMessage);
+            
+            // حفظ البيانات
+            saveFileData();
+            saveChatData();
+            
+            // تحديث العرض
+            updateFileList();
+            updateChat();
+            
+            showNotification('تم حذف الملف', 'warning');
+        }
+        
+        // إرسال رسالة في الشات
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (text === '') return;
+            
+            // إضافة الرسالة
+            const message = {
+                text: text,
+                sender: currentUser,
+                time: getCurrentTime(),
+                type: 'message'
+            };
+            
+            chatMessages.push(message);
+            
+            // حفظ وتحديث
+            saveChatData();
+            updateChat();
+            
+            // إظهار تنبيه
+            showNotification('تم إرسال الرسالة', 'success');
+            
+            // تفريغ حقل الإدخال
+            input.value = '';
+            input.focus();
+        }
+        
+        // دالة مساعدة: حفظ بيانات الملفات
+        function saveFileData() {
+            localStorage.setItem('ras_abk_files', JSON.stringify(sharedFiles));
+        }
+        
+        // دالة مساعدة: حفظ بيانات الشات
+        function saveChatData() {
+            localStorage.setItem('ras_abk_chat', JSON.stringify(chatMessages));
+        }
+        
+        // دالة مساعدة: الحصول على الوقت الحالي
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('ar-EG', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+        
+        // دالة مساعدة: تنسيق حجم الملف
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 بايت';
+            
+            const k = 1024;
+            const sizes = ['بايت', 'كيلوبايت', 'ميجابايت', 'جيجابايت'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+        
+        // دالة مساعدة: تنسيق التاريخ
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+        
+        // دالة مساعدة: الحصول على أيقونة الملف
+        function getFileIcon(fileType) {
+            if (!fileType) return '📁';
+            
+            if (fileType.includes('image')) return '🖼️';
+            if (fileType.includes('pdf')) return '📄';
+            if (fileType.includes('word') || fileType.includes('document')) return '📝';
+            if (fileType.includes('excel') || fileType.includes('spreadsheet')) return '📊';
+            if (fileType.includes('video')) return '🎬';
+            if (fileType.includes('audio')) return '🎵';
+            if (fileType.includes('zip') || fileType.includes('rar') || fileType.includes('compressed')) return '📦';
+            if (fileType.includes('text')) return '📃';
+            
+            return '📁';
+        }
+        
+        // دالة مساعدة: إظهار التنبيهات
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            
+            // تحديد اللون حسب النوع
+            let backgroundColor = '';
+            switch(type) {
+                case 'success':
+                    backgroundColor = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                    break;
+                case 'error':
+                    backgroundColor = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+                    break;
+                case 'warning':
+                    backgroundColor = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+                    break;
+                case 'info':
+                default:
+                    backgroundColor = 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)';
+                    break;
+            }
+            
+            notification.style.background = backgroundColor;
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            // إخفاء التنبيه بعد 3 ثواني
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // دالة مساعدة: تحديث حالة اتصال الصديق
+        function updateFriendStatus(isOnline) {
+            const friendStatus = document.getElementById('friendStatus');
+            
+            if (isOnline) {
+                friendStatus.classList.remove('friend-offline');
+                friendStatus.classList.add('friend-online');
+                friendStatus.querySelector('span:last-child').textContent = 'ABK (متصل)';
+            } else {
+                friendStatus.classList.remove('friend-online');
+                friendStatus.classList.add('friend-offline');
+                friendStatus.querySelector('span:last-child').textContent = 'ABK (غير متصل)';
+            }
+        }
+        
+        // محاكاة اتصال صديق (يمكنك إزالة هذا الجزء إذا أردت)
+        // هذا فقط لإظهار كيف يمكن تحديث حالة الاتصال
+        setInterval(() => {
+            // في التطبيق الحقيقي، هذه القيمة ستأتي من السيرفر
+            // هنا نخمن عشوائياً (75% فرصة أن يكون متصلاً)
+            const isOnline = Math.random() > 0.25;
+            updateFriendStatus(isOnline);
+        }, 10000);
+        
+        // دالة لمسح جميع البيانات (يمكن استخدامها للاختبار)
+        function clearAllData() {
+            if (confirm('هل تريد مسح جميع الملفات والرسائل؟')) {
+                localStorage.removeItem('ras_abk_files');
+                localStorage.removeItem('ras_abk_chat');
+                sharedFiles = [];
+                chatMessages = [];
+                updateFileList();
+                updateChat();
+                showNotification('تم مسح جميع البيانات', 'info');
+            }
+        }
+        
+        // جعل الدالة متاحة عالمياً للاستخدام من وحدة التحكم
+        window.clearAllData = clearAllData;
+        window.downloadFile = downloadFile;
+        window.deleteFile = deleteFile;
+    </script>
+</body>
+</html>
